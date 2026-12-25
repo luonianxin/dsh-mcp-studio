@@ -84,3 +84,4 @@ export async function apply(ctx, config = {}) {
     if (row.enabled && row.policy.agentEnabled) studio.dispatch('connect', { id: row.id }, 'agent').catch(() => {});
   }
 }
+
