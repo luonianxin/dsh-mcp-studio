@@ -1,0 +1,42 @@
+name: Update marketplace PR
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      MARKETPLACE_TOKEN:
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Stable release tag (leave empty for the latest release)'
+        type: string
+        required: false
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: marketplace-submission-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.repository == 'luonianxin/dsh-mcp-studio'
+    runs-on: ubuntu-latest
+    steps:
+      # Release事件可能指向尚未含投稿脚本的旧Tag；其他入口固定到触发提交。
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && 'main' || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify release and submit marketplace PR
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MARKETPLACE_TOKEN: ${{ secrets.MARKETPLACE_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: node scripts/submit-marketplace.mjs
