@@ -24,7 +24,7 @@
 
 ## 0.2.5 — 2026-11-22
 
-- Prepare the public GitHub distribution with installation instructions, MIT license, repository metadata and CI.
+- Prepare the public GitHub distribution with installation instructions, MIT license, repository metadata, original icon artwork, changelog and GitHub Actions.
 - Keep the tested 0.2.3 backend and 0.2.4 dropdown behavior unchanged.
 - Verify distribution contents against the current manifest and source files.
 
