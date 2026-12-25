@@ -1,0 +1,44 @@
+name: Publish release
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/release.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm install --ignore-scripts --package-lock=false
+      - name: Validate
+        run: |
+          npm run check
+          npm test
+      - name: Package and verify
+        run: |
+          npm pack --ignore-scripts
+          VERSION=$(node -p "require('./package.json').version")
+          node verification/check-package.mjs "local-dsh-mcp-studio-${VERSION}.tgz"
+          sha256sum "local-dsh-mcp-studio-${VERSION}.tgz" > SHA256SUMS.txt
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('CHANGELOG.md','utf8'); const v=JSON.parse(fs.readFileSync('package.json','utf8')).version; const section=s.split('## '+v)[1]?.split(/\n## /)[0]; if(!section) throw new Error('Release notes missing'); fs.writeFileSync('release-notes.txt','## '+v+section);"
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "Release v${VERSION} already exists; refusing to overwrite it."
+            exit 0
+          fi
+          gh release create "v${VERSION}" "local-dsh-mcp-studio-${VERSION}.tgz" SHA256SUMS.txt --target "$GITHUB_SHA" --title "MCP Studio ${VERSION}" --notes-file release-notes.txt

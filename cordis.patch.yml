@@ -1,4 +1,4 @@
 - insert:
     - id: mcp-studio
-      name: './host-0.2.3.js'
+      name: './host-0.2.7.js'
       config: {}

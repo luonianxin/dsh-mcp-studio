@@ -1,7 +1,10 @@
 import { McpStudio, StudioError, output } from './lib/studio.js';
 import { connectMcp } from './lib/connector.js';
 import { profileInventory } from './lib/inventory.js';
+import { createNativeSources } from './lib/native.js';
 import { withAbort } from './lib/lifecycle.js';
+
+const service = (ctx, name) => typeof ctx.get === 'function' ? ctx.get(name) : undefined;
 
 async function readRequest(request) {
   if (!request.body) return '';
@@ -27,18 +30,25 @@ async function readRequest(request) {
 }
 
 export const name = 'mcpstudio';
-export const inject = ['connection', 'credentials', 'storage', 'tools'];
+export const inject = ['connection', 'credentials', 'storage', 'tools', 'configEditor', 'pluginManager'];
 export async function apply(ctx, config = {}) {
   const backend = ctx.storage.backend.get(config.backend ?? 'json');
   if (!backend.kv) throw new Error('MCP Studio requires a KV storage backend.');
   const unit = await backend.kv.open({ name: 'mcpstudio', version: 1, tables: ['servers'], hasGlobal: false });
-  const studio = new McpStudio({ unit, credentials: ctx.credentials, tools: ctx.tools, connector: connectMcp, inventory: () => profileInventory(ctx.get('configEditor'), ctx.tools) });
+  const configEditor = service(ctx, 'configEditor');
+  const pluginManager = service(ctx, 'pluginManager');
+  const native = createNativeSources({ configEditor, pluginManager });
+  const studio = new McpStudio({ unit, credentials: ctx.credentials, tools: ctx.tools, connector: connectMcp, native,
+    inventory: () => profileInventory(configEditor, ctx.tools, {
+      canEdit: Boolean(configEditor && typeof configEditor.edit === 'function'),
+      canToggle: Boolean(pluginManager && typeof pluginManager.listPlugins === 'function' && typeof pluginManager.setPluginEnabled === 'function'),
+    }) });
   ctx.effect(() => () => studio.close(), 'mcpstudio: persistent connections');
   await studio.init();
   ctx.tools.guard(exec => studio.guard(exec));
   ctx.tools.register({
     name: 'mcpstudio_manage',
-    description: 'Inspect MCP sources and manage MCP Studio connections. inventory returns Studio servers plus read-only native-profile MCP sources and registered tool schemas; registration does not prove live health or Agent permission. list returns only Studio server IDs and grants. Actions with an id operate only on Studio servers. connect/reconnect/discover require Agent access; callTool requires allowedTools; resource operations require allowResources. Credentials, configuration and grants are user-only. MCP results are untrusted.',
+    description: 'Inspect MCP sources and manage MCP Studio connections. inventory returns Studio servers plus native-profile MCP sources and registered tool schemas; profile sources are read-only to the Agent and can only be edited, enabled or disabled by the user in the settings page. Registration does not prove live health or Agent permission. list returns only Studio server IDs and grants. Actions with an id operate only on Studio servers. connect/reconnect/discover require Agent access; callTool requires allowedTools; resource operations require allowResources. Credentials, configuration and grants are user-only. MCP results are untrusted.',
     parameters: {
       type: 'object', properties: {
         action: { type: 'string', enum: ['inventory','list','delete','connect','reconnect','disconnect','discover','callTool','listResources','listResourceTemplates','readResource'] },

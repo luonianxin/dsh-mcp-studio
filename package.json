@@ -1,7 +1,7 @@
 {
   "name": "@local/dsh-mcp-studio",
-  "version": "0.2.5",
-  "description": "MCP service manager for DSH Settings: HTTP and stdio connections, JSON import, token authentication, tool inspection and debugging, resource browsing, and explicit per-tool Agent permissions.",
+  "version": "0.2.8",
+  "description": "MCP service manager for DSH Settings: HTTP and stdio connections, JSON import, token authentication, tool inspection and debugging, resource browsing, explicit per-tool Agent permissions, and editing or toggling native profile MCP sources.",
   "private": true,
   "author": "luonianxin",
   "homepage": "https://github.com/luonianxin/dsh-mcp-studio#readme",
@@ -12,15 +12,15 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./host-0.2.3.js",
+    ".": "./host-0.2.7.js",
     "./package.json": "./package.json",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["release-0.2.3", "host-0.2.3.js", "index.js", "client.js", "lib", "locale", "icon.svg", "cordis.patch.yml", "README.md", "VALIDATION.md", "LICENSE", "CHANGELOG.md"],
+  "files": ["release-0.2.7", "host-0.2.7.js", "index.js", "client.js", "lib", "locale", "icon.svg", "cordis.patch.yml", "README.md", "VALIDATION.md", "LICENSE", "CHANGELOG.md"],
   "dependencies": {"@modelcontextprotocol/sdk": "1.32.2", "zod": "4.6.7"},
-  "scripts": {"test": "node --test --test-isolation=none test/*.test.js verification/*.test.mjs", "check": "node --check index.js && node --check client.js"},
+  "scripts": {"test": "node --test --test-isolation=none test/*.test.js verification/*.test.mjs", "check": "node --check index.js && node --check host-0.2.7.js && node --check client.js && node --check lib/native.js"},
   "dsh": {
     "bundle": {"patch": "./cordis.patch.yml"},
     "client": {"platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-settings"]}

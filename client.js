@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
     const dictionaries = {
       "en": {
         "title": "MCP services",
-        "intro": "Browse MCP sources, manage Studio connections, and inspect configured tools.",
+        "intro": "Browse MCP sources, manage Studio connections, and edit or toggle profile sources.",
         "add": "Add service",
         "import": "Import JSON",
         "refresh": "Refresh",
@@ -16,7 +16,7 @@ window.__ModuleLoader__.load({
         "searchServers": "Search services…",
         "searchTools": "Search tools by name or purpose…",
         "boundaryTitle": "Connection and access are separate",
-        "boundary": "Manage connections and Agent grants for Studio services. Configuration sources are read-only and remain managed by their original plugins.",
+        "boundary": "Manage connections and Agent grants for Studio services. Profile sources can be edited or enabled/disabled here; adding or removing profile entries is not available.",
         "loading": "Loading…",
         "working": "Working…",
         "retry": "Retry",
@@ -60,6 +60,25 @@ window.__ModuleLoader__.load({
         "close": "Close",
         "save": "Save connection",
         "savePermissions": "Save permissions",
+        "selectVisible": "Select visible",
+        "invertVisible": "Invert selection",
+        "resetPermissions": "Reset",
+        "selectedTools": "Selected",
+        "visibleTools": "Visible",
+        "permissionDiff": "Added {added} · revoked {removed}",
+        "confirmPermissions": "Review permission changes",
+        "permissionConfirmHint": "Only this service changes. Hidden tools keep their current grants.",
+        "schemaFields": "Fields",
+        "schemaJson": "Raw JSON",
+        "copySchema": "Copy JSON",
+        "requiredField": "Required",
+        "schemaNoFields": "This schema has no object fields.",
+        "copiedSchema": "Copied",
+        "copySchemaFailed": "Copy failed; select the JSON manually.",
+        "agentAccessChanged": "Agent access changes",
+        "agentAccessUnchanged": "Agent access unchanged",
+        "resourcesChanged": "Resource access changes",
+        "resourcesUnchanged": "Resource access unchanged",
         "saved": "Saved",
         "address": "Service URL",
         "command": "Command",
@@ -150,21 +169,42 @@ window.__ModuleLoader__.load({
         "error_AUTH_FAILED": "Authentication failed. Check your token or headers.",
         "error_TIMEOUT": "Connection timed out. Check the endpoint and retry.",
         "error_CANCELLED": "Connection was cancelled.",
+        "error_UNAVAILABLE": "Native source management is unavailable on this host.",
+        "error_NOT_MANAGEABLE": "This source cannot be changed through the profile patch.",
+        "error_DISABLED_ENTRY": "Enable this source before editing its configuration.",
+        "error_NATIVE_WRITE_FAILED": "The profile configuration could not be saved.",
+        "error_NATIVE_TOGGLE_FAILED": "The source could not be enabled or disabled.",
         "studioSources": "Managed by MCP Studio",
         "profileSources": "Configured MCP",
         "emptyStudioSources": "No services managed here yet.",
         "emptyProfileSources": "No configured MCP sources found.",
         "readOnly": "Read-only",
+        "profileTag": "Profile source",
         "source": "Source",
-        "profileSource": "Profile configuration · managed by its original plugin",
+        "profileSource": "Profile configuration · edited in this profile patch",
         "sourceEntry": "Source entry ID",
         "endpoint": "Endpoint (redacted)",
         "toolNamespace": "Tool namespace",
         "registeredTools": "Registered tools",
         "registered": "Tools registered",
         "unavailable": "Unavailable / no tools registered",
-        "externalDisclaimerTitle": "Configuration source · read-only",
-        "externalDisclaimer": "Registered tools do not indicate live connectivity or permission for the current Agent. Configuration is managed by the original plugin. MCP Studio only displays public tool metadata for this source; connection management, permissions, tool execution and resource access are unavailable here.",
+        "editSource": "Edit configuration",
+        "enableSource": "Enable source",
+        "disableSource": "Disable source",
+        "nativeEditTitle": "Edit profile MCP source",
+        "nativeEditHint": "Changes are written to the active profile patch and apply to every session using this profile.",
+        "nativeWriteWarning": "Saving writes the connection configuration to the profile patch. Existing credential values are never displayed; keep them unless you choose to replace or clear them.",
+        "nativePreserveHint": "Keep existing credentials unless you choose replace.",
+        "nativeEnableToEdit": "Enable this source before editing its configuration.",
+        "nativeEnabled": "Source enabled",
+        "nativeDisabled": "Source disabled",
+        "nativeRestartRequired": "Saved; restart DSH to apply",
+        "nativeSaved": "Source configuration saved",
+        "namespaceHint": "Letters, numbers, _ and -; at most 32 characters. Changing this alters tool names.",
+        "invalidNamespace": "Use 1–32 letters, numbers, _ or -.",
+        "nativeCredentialEnv": "Environment variables (JSON object)",
+        "externalDisclaimerTitle": "Profile source · manageable",
+        "externalDisclaimer": "Registered tools do not indicate live connectivity or permission for the current Agent. Editing a connection or enabling/disabling a source writes to the active profile patch and affects every session using it. Adding or removing profile entries, tool execution and resource access remain unavailable here.",
         "externalToolHint": "View the input schema only. Tools from configuration sources cannot be run in MCP Studio.",
         "externalEmptyTools": "Unavailable / no tools registered",
         "externalEmptyToolsHelp": "No public tools are registered for this source. Check its original plugin configuration; this is not a successful connection check.",
@@ -174,7 +214,7 @@ window.__ModuleLoader__.load({
       },
       "zh": {
         "title": "MCP 服务",
-        "intro": "统一浏览 MCP 来源，管理本插件连接，查看配置中的公开工具。",
+        "intro": "统一浏览 MCP 来源，管理本插件连接，并编辑或启停配置来源。",
         "add": "添加服务",
         "import": "导入 JSON",
         "refresh": "刷新",
@@ -182,7 +222,7 @@ window.__ModuleLoader__.load({
         "searchServers": "搜索服务…",
         "searchTools": "搜索工具名称或用途…",
         "boundaryTitle": "连接与授权，分别管理",
-        "boundary": "本插件管理的服务可连接、调试及授权；配置来源仅供只读浏览，由原插件管理。",
+        "boundary": "本插件管理的服务可连接、调试及授权；配置来源可在此编辑连接或启用/停用，新增/删除配置条目暂不支持。",
         "loading": "正在加载…",
         "working": "正在处理…",
         "retry": "重试",
@@ -226,6 +266,25 @@ window.__ModuleLoader__.load({
         "close": "关闭",
         "save": "保存连接",
         "savePermissions": "保存权限",
+        "selectVisible": "全选当前结果",
+        "invertVisible": "反选",
+        "resetPermissions": "重置",
+        "selectedTools": "已选择",
+        "visibleTools": "当前显示",
+        "permissionDiff": "新增 {added} 项 · 撤销 {removed} 项",
+        "confirmPermissions": "确认授权变更",
+        "permissionConfirmHint": "只会修改当前服务，筛选隐藏的工具会保留原有授权。",
+        "schemaFields": "字段结构",
+        "schemaJson": "原始 JSON",
+        "copySchema": "复制 JSON",
+        "requiredField": "必填",
+        "schemaNoFields": "此 Schema 没有对象字段。",
+        "copiedSchema": "已复制",
+        "copySchemaFailed": "复制失败，请在 JSON 视图中手动选择。",
+        "agentAccessChanged": "Agent 总开关将变化",
+        "agentAccessUnchanged": "Agent 总开关不变",
+        "resourcesChanged": "资源权限将变化",
+        "resourcesUnchanged": "资源权限不变",
         "saved": "已保存",
         "address": "服务地址",
         "command": "启动命令",
@@ -316,21 +375,42 @@ window.__ModuleLoader__.load({
         "error_AUTH_FAILED": "认证失败，请检查 Token 或自定义 Header。",
         "error_TIMEOUT": "连接超时，请检查服务地址并重试。",
         "error_CANCELLED": "连接已取消。",
+        "error_UNAVAILABLE": "当前宿主不支持原生 MCP 来源管理。",
+        "error_NOT_MANAGEABLE": "此来源无法通过 profile patch 修改。",
+        "error_DISABLED_ENTRY": "请先启用此来源再编辑配置。",
+        "error_NATIVE_WRITE_FAILED": "保存 profile 配置失败。",
+        "error_NATIVE_TOGGLE_FAILED": "启用或停用来源失败。",
         "studioSources": "本插件管理",
         "profileSources": "配置 MCP",
         "emptyStudioSources": "暂无本插件管理的服务。",
         "emptyProfileSources": "未发现配置 MCP 来源。",
         "readOnly": "只读",
+        "profileTag": "配置来源",
         "source": "来源",
-        "profileSource": "配置来源 · 由原插件管理",
+        "profileSource": "配置来源 · 由当前 profile patch 编辑",
         "sourceEntry": "来源 entryId",
         "endpoint": "端点（已脱敏）",
         "toolNamespace": "工具命名空间",
         "registeredTools": "注册工具数",
         "registered": "工具已注册",
         "unavailable": "不可用 / 未注册工具",
-        "externalDisclaimerTitle": "配置来源 · 只读浏览",
-        "externalDisclaimer": "工具已注册不代表实时连通，也不代表当前 Agent 具备使用权限。配置由原插件管理。MCP Studio 仅展示此来源的公开工具元数据；此处不提供连接管理、授权、工具调用或资源读取。",
+        "editSource": "编辑配置",
+        "enableSource": "启用来源",
+        "disableSource": "停用来源",
+        "nativeEditTitle": "编辑配置 MCP 来源",
+        "nativeEditHint": "修改会写入当前 profile 的 patch，并影响使用该 profile 的所有会话。",
+        "nativeWriteWarning": "保存会把连接配置写入 profile patch。现有凭据值不会显示；除非选择替换或清除，否则会保留。",
+        "nativePreserveHint": "除非选择替换，否则保留现有凭据。",
+        "nativeEnableToEdit": "请先启用此来源再编辑配置。",
+        "nativeEnabled": "来源已启用",
+        "nativeDisabled": "来源已停用",
+        "nativeRestartRequired": "已保存；重启 DSH 后生效",
+        "nativeSaved": "来源配置已保存",
+        "namespaceHint": "仅限字母、数字、_ 和 -，最多 32 个字符。修改会改变工具名称。",
+        "invalidNamespace": "请使用 1–32 个字母、数字、_ 或 -。",
+        "nativeCredentialEnv": "环境变量（JSON 对象）",
+        "externalDisclaimerTitle": "配置来源 · 可管理",
+        "externalDisclaimer": "工具已注册不代表实时连通，也不代表当前 Agent 具备使用权限。编辑连接或启用/停用来源会写入当前 profile 的 patch，并影响使用该 profile 的所有会话。此处不提供新增/删除配置条目，也不提供工具调用或资源读取。",
         "externalToolHint": "仅可查看输入参数规范。配置来源的工具不能在 MCP Studio 中运行。",
         "externalEmptyTools": "不可用 / 未注册工具",
         "externalEmptyToolsHelp": "此来源尚无已注册的公开工具，请检查原插件配置；这不表示连接测试成功。",
@@ -379,6 +459,8 @@ window.__ModuleLoader__.load({
 @media(prefers-reduced-motion:reduce){.mcp-select-trigger>svg{transition:none}}
 .mcp-table-head,.mcp-tool-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 85px;align-items:center;gap:16px}.mcp-table-head{font-size:12px;color:var(--mcp-muted);padding:10px 0;border-bottom:1px solid var(--mcp-line)}.mcp-tool-row{padding:17px 0;border-bottom:1px solid var(--mcp-line)}.mcp-tool-name{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600;overflow-wrap:anywhere}.mcp-tool-row p{font-size:12px;margin-top:5px;overflow-wrap:anywhere}.mcp-note{margin-top:18px;font-size:12px;color:var(--mcp-muted);display:flex;gap:8px;align-items:flex-start}
 .mcp-empty{padding:36px 16px;text-align:center;color:var(--mcp-muted);display:grid;justify-items:center;gap:12px}.mcp-empty h3{color:var(--mcp-text)}.mcp-intro{margin-bottom:20px}.mcp-intro p{font-size:13px;margin-top:6px}.mcp-form-area{max-width:620px}.mcp-grant-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid var(--mcp-line)}.mcp-grant-row p{font-size:12px;margin-top:4px}.mcp-grant-row>div{min-width:0}.mcp-grant-row strong{overflow-wrap:anywhere}
+.mcp-grant-row{transition:background .15s,border-color .15s;border-left:2px solid transparent;padding-left:12px}.mcp-grant-row:hover{background:color-mix(in srgb,var(--mcp-accent) 4%,var(--mcp-bg));border-left-color:var(--mcp-accent)}
+ .mcp-permission-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-top:18px;border:1px solid color-mix(in srgb,var(--mcp-accent) 22%,var(--mcp-line));border-radius:9px;background:color-mix(in srgb,var(--mcp-accent) 5%,var(--mcp-bg))}
 .mcp-alert{padding:12px 14px;border:1px solid var(--mcp-line);border-radius:8px;background:var(--mcp-soft);font-size:13px;margin-bottom:16px;overflow-wrap:anywhere}.mcp-alert[data-error=true]{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}.mcp-alert[data-success=true]{border-color:var(--mcp-accent);color:var(--mcp-accent)}
 .mcp-studio-dialog{font:inherit;line-height:1.5;background:var(--mcp-bg);border:1px solid var(--mcp-line);border-radius:12px;padding:0;width:min(620px,calc(100% - 32px));max-height:calc(100dvh - 48px);box-shadow:0 16px 60px color-mix(in srgb,var(--mcp-text) 20%,transparent)}.mcp-studio-dialog::backdrop{background:color-mix(in srgb,var(--mcp-text) 40%,transparent)}.mcp-dialog-content{padding:24px}.mcp-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}.mcp-dialog-head p{font-size:13px;margin-top:6px}.mcp-dialog-footer{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--mcp-line);padding-top:18px;margin-top:20px}.mcp-mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.mcp-mode button[aria-pressed=true]{border-color:var(--mcp-accent);color:var(--mcp-accent)}.mcp-pre{font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--mcp-soft);border:1px solid var(--mcp-line);border-radius:7px;padding:14px;max-height:320px;overflow:auto;margin:10px 0 16px}.mcp-resource{border-bottom:1px solid var(--mcp-line);padding:16px 0}.mcp-resource code{font-size:12px;overflow-wrap:anywhere}.mcp-resource p{margin:5px 0 10px;font-size:13px}.mcp-studio svg,.mcp-studio-dialog svg{width:18px;height:18px;flex-shrink:0}
 .mcp-studio-dialog{--mcp-bg:Canvas;--mcp-soft:Canvas;--mcp-text:var(--dsw-alias-label-primary,CanvasText);--mcp-muted:var(--dsw-alias-label-secondary,CanvasText);opacity:1;isolation:isolate;overflow:auto;overscroll-behavior:contain;color-scheme:inherit}
@@ -388,7 +470,15 @@ window.__ModuleLoader__.load({
 }
 @container (max-width:760px){.mcp-board{grid-template-columns:1fr}.mcp-sidebar{border-right:0;border-bottom:1px solid var(--mcp-line)}.mcp-server-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));max-height:220px;overflow:auto}.mcp-side-note{display:none}.mcp-detail{padding:18px}.mcp-tool-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}.mcp-tool-row>.mcp-tag{grid-column:1;justify-self:start}.mcp-tool-row>.mcp-btn{grid-column:2;grid-row:1 / span 2}.mcp-table-head{display:none}.mcp-stats{gap:14px}.mcp-head{gap:16px}.mcp-tab{padding:10px 8px}}
 .mcp-external-meta{display:grid;gap:12px;margin:20px 0 24px}.mcp-external-meta>div{display:grid;grid-template-columns:minmax(100px,140px) minmax(0,1fr);gap:12px;font-size:13px}.mcp-external-meta dt{color:var(--mcp-muted)}.mcp-external-meta dd{margin:0;min-width:0;overflow-wrap:anywhere}.mcp-tool-row.mcp-external-tool{grid-template-columns:minmax(0,1fr) auto}.mcp-tool-row.mcp-external-tool>.mcp-btn{grid-column:2;grid-row:auto}.mcp-source-group{display:flex;flex-direction:column;gap:8px;min-width:0}.mcp-subline{flex-wrap:wrap}.mcp-warnings ul{margin:8px 0 0;padding-left:20px}
-@media(prefers-reduced-motion:reduce){.mcp-btn{transition:none}}
+.mcp-board{border-radius:14px;min-height:580px;box-shadow:0 4px 18px color-mix(in srgb,var(--mcp-text) 3%,transparent)}
+.mcp-server[aria-current=true]{border-color:color-mix(in srgb,var(--mcp-accent) 18%,var(--mcp-line));background:color-mix(in srgb,var(--mcp-accent) 6%,var(--mcp-bg))}
+.mcp-tool-row,.mcp-table-head{grid-template-columns:minmax(0,1fr) 90px minmax(170px,auto)}
+.mcp-tool-row>.mcp-actions{justify-content:flex-end;gap:6px}.mcp-tool-row .mcp-btn{font-size:12px;padding:6px 10px;min-height:34px}
+.mcp-tool-row:hover{background:color-mix(in srgb,var(--mcp-accent) 3%,var(--mcp-bg))}
+.mcp-permission-summary>div{min-width:0}.mcp-permission-summary strong{color:var(--mcp-accent);font-size:13px}.mcp-permission-summary .mcp-help{margin-top:4px}
+.mcp-mode button[aria-pressed=true]{background:color-mix(in srgb,var(--mcp-accent) 7%,var(--mcp-bg))}
+@container (max-width:760px){.mcp-tool-row{grid-template-columns:minmax(0,1fr) auto}.mcp-tool-row>.mcp-actions{grid-column:2;grid-row:1 / span 2;flex-direction:column;align-items:stretch}.mcp-permission-summary{flex-wrap:wrap}.mcp-permission-summary>.mcp-btn{margin-left:auto}.mcp-grant-row{gap:10px}}
+@media(prefers-reduced-motion:reduce){.mcp-btn,.mcp-grant-row{transition:none}}
 `;
 
     const paths = {
@@ -656,6 +746,76 @@ window.__ModuleLoader__.load({
             h(Button, { type: 'submit', primary: true, disabled: !probe || Boolean(busy) }, t(busy === 'save' ? 'working' : 'save')))));
     }
 
+    function NativeDialog({ detail, api, t, onClose, onSaved }) {
+      const [form, setForm] = useState(() => ({
+        serverName: detail.serverName || '', mode: detail.transport === 'stdio' ? 'stdio' : 'http',
+        url: detail.url || '', command: detail.command || '', args: pretty(detail.args || []), cwd: detail.cwd || '',
+        credentialMode: 'preserve',
+        authType: detail.credential?.kind === 'bearer' ? 'bearer' : detail.credential?.kind === 'headers' ? 'headers' : 'none',
+        token: '', headers: '{}', env: '{}',
+      }));
+      const [busy, setBusy] = useState(false);
+      const [error, setError] = useState('');
+      const lock = useRef(false);
+      const alive = useRef(true);
+      useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+      function change(patch) { setError(''); setForm(current => ({ ...current, ...patch })); }
+      function payload() {
+        const serverName = form.serverName.trim();
+        if (!/^[A-Za-z0-9_-]{1,32}$/.test(serverName)) throw new Error(t('invalidNamespace'));
+        const result = { id: detail.entryId, serverName, transport: form.mode, credentials: { mode: form.credentialMode, authType: form.mode === 'http' ? form.authType : 'none' } };
+        if (form.mode === 'http') {
+          try { const url = new URL(form.url); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.hash) throw new Error(); } catch { throw new Error(t('invalidUrl')); }
+          result.url = form.url.trim();
+        } else {
+          if (!form.command.trim()) throw new Error(t('requiredCommand'));
+          result.command = form.command.trim();
+          result.cwd = form.cwd.trim();
+          try { result.args = JSON.parse(form.args); if (!Array.isArray(result.args) || result.args.some(arg => typeof arg !== 'string')) throw new Error(); } catch { throw new Error(t('invalidArgs')); }
+        }
+        if (form.credentialMode === 'replace') {
+          if (form.mode === 'http' && form.authType === 'bearer') {
+            if (!form.token.trim()) throw new Error(t('missingToken'));
+            result.credentials.bearer = form.token.trim();
+          }
+          if (form.mode === 'http' && form.authType === 'headers') result.credentials.headers = stringObject(form.headers, t);
+          if (form.mode === 'stdio') result.credentials.env = stringObject(form.env, t);
+        }
+        return result;
+      }
+      async function save() {
+        if (lock.current) return;
+        let data;
+        try { data = payload(); } catch (cause) { setError(cause.message); return; }
+        lock.current = true; setBusy(true); setError('');
+        try { await api('nativeSave', data); if (alive.current) onSaved(); }
+        catch (cause) { if (alive.current) setError(cause.message); }
+        finally { lock.current = false; if (alive.current) setBusy(false); }
+      }
+      const input = (name, extra = {}) => h('input', { className: 'mcp-input', value: form[name], onChange: e => change({ [name]: e.target.value }), ...extra });
+      const textarea = name => h('textarea', { className: 'mcp-input', value: form[name], spellCheck: false, onChange: e => change({ [name]: e.target.value }) });
+      const select = (name, keys) => h(Select, { value: form[name], options: keys.map(key => ({ value: key, label: t(key) })), disabled: busy, onChange: value => change({ [name]: value }) });
+      return h(Dialog, { title: t('nativeEditTitle'), description: t('nativeEditHint'), t, onClose, busy },
+        h('form', { onSubmit: e => { e.preventDefault(); save(); } },
+          h('fieldset', { disabled: busy, style: { border: 0, padding: 0, margin: 0, minWidth: 0 } },
+            h('div', { className: 'mcp-mode' }, ['http', 'stdio'].map(mode => h(Button, { key: mode, 'aria-pressed': form.mode === mode, onClick: () => change({ mode }) }, t({ http: 'remote', stdio: 'advanced' }[mode])))),
+            h(Field, { label: t('toolNamespace'), hint: t('namespaceHint') }, input('serverName', { required: true, autoComplete: 'off', maxLength: 32 })),
+            form.mode === 'http' ? h(Field, { label: t('address'), hint: t('urlHint') }, input('url', { type: 'url', required: true, placeholder: 'https://example.com/mcp', autoComplete: 'off' }))
+              : h(React.Fragment, null, h(Field, { label: t('command'), hint: t('stdioHint') }, input('command', { required: true, autoComplete: 'off' })), h(Field, { label: t('arguments') }, textarea('args')), h(Field, { label: t('cwd') }, input('cwd'))),
+            h(Field, { label: t('credentialAction'), hint: t('secretHint') }, select('credentialMode', ['preserve', 'replace', 'clear'])),
+            h(Alert, null, h('strong', null, t(detail.credential?.configured ? 'secretStored' : 'noSecret'))),
+            form.credentialMode === 'replace' && (form.mode === 'http' ? h(React.Fragment, null,
+              h(Field, { label: t('authType') }, select('authType', ['none', 'bearer', 'headers'])),
+              form.authType === 'bearer' && h(Field, { label: t('token'), hint: t('tokenHint') }, input('token', { type: 'password', autoComplete: 'new-password' })),
+              form.authType === 'headers' && h(Field, { label: t('headersLabel') }, textarea('headers')))
+              : h(Field, { label: t('nativeCredentialEnv') }, textarea('env'))),
+            h(Alert, null, t('nativeWriteWarning'))),
+          h(Alert, { error: true }, error),
+          h('div', { className: 'mcp-dialog-footer' },
+            h(Button, { onClick: onClose, disabled: busy }, t('cancel')),
+            h(Button, { type: 'submit', primary: true, disabled: busy }, t(busy ? 'working' : 'save')))));
+    }
+
     function ToolDialog({ tool, serverId, api, t, onClose }) {
       const [args, setArgs] = useState('{}');
       const [busy, setBusy] = useState(false);
@@ -684,28 +844,32 @@ window.__ModuleLoader__.load({
 
     function Permissions({ server, tools, api, t, onSaved }) {
       const original = server.policy || { agentEnabled: false, allowedTools: [], allowResources: false };
-      const [policy, setPolicy] = useState(original);
-      const [busy, setBusy] = useState(false);
-      const [error, setError] = useState('');
-      const lock = useRef(false);
-      const dirty = pretty(policy) !== pretty(original);
+      const [policy, setPolicy] = useState(original); const [query, setQuery] = useState('');
+      const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [confirm, setConfirm] = useState(false); const lock = useRef(false);
       useEffect(() => { setPolicy(original); }, [server.policy]);
-      async function save() {
-        if (lock.current) return;
-        lock.current = true; setBusy(true); setError('');
-        try { await api('setPolicy', { id: server.id, ...policy }); await onSaved(); }
-        catch (cause) { setError(cause.message); }
-        finally { lock.current = false; setBusy(false); }
-      }
+      const displayed = tools.filter(tool => `${tool.name} ${tool.description || ''}`.toLowerCase().includes(query.toLowerCase()));
+      const allowed = new Set(policy.allowedTools || []); const saved = new Set(original.allowedTools || []);
+      const dirty = pretty(policy) !== pretty(original);
+      const updateTools = names => setPolicy(current => ({ ...current, allowedTools: [...names] }));
+      const toggle = (name, value) => { const next = new Set(allowed); value ? next.add(name) : next.delete(name); updateTools(next); };
+      const selectVisible = value => { const next = new Set(allowed); displayed.forEach(tool => value ? next.add(tool.name) : next.delete(tool.name)); updateTools(next); };
+      const invertVisible = () => { const next = new Set(allowed); displayed.forEach(tool => next.has(tool.name) ? next.delete(tool.name) : next.add(tool.name)); updateTools(next); };
+      const reset = () => setPolicy(original);
+      async function save() { if (lock.current) return; lock.current = true; setBusy(true); setError(''); try { await api('setPolicy', { id: server.id, ...policy }); setConfirm(false); await onSaved(); } catch (cause) { setError(cause.message); } finally { lock.current = false; setBusy(false); } }
+      const added = [...allowed].filter(name => !saved.has(name)).length; const removed = [...saved].filter(name => !allowed.has(name)).length;
+      const agentChanged = Boolean(policy.agentEnabled) !== Boolean(original.agentEnabled); const resourcesChanged = Boolean(policy.allowResources) !== Boolean(original.allowResources);
+      const diffText = t('permissionDiff', { added, removed }) + ' · ' + (agentChanged ? t('agentAccessChanged') : t('agentAccessUnchanged')) + ' · ' + (resourcesChanged ? t('resourcesChanged') : t('resourcesUnchanged'));
       return h('div', null,
         h('div', { className: 'mcp-intro' }, h('h3', null, t('permissionTitle')), h('p', null, t('permissionHint'))),
         h(Check, { label: t('agentEnabled'), checked: policy.agentEnabled, disabled: busy, onChange: agentEnabled => setPolicy(current => ({ ...current, agentEnabled })) }),
         h(Check, { label: t('allowResources'), checked: policy.allowResources, disabled: busy, onChange: allowResources => setPolicy(current => ({ ...current, allowResources })) }),
+        h('div', { className: 'mcp-toolbar' }, h('input', { className: 'mcp-input', type: 'search', value: query, placeholder: t('searchTools'), 'aria-label': t('searchTools'), onChange: e => setQuery(e.target.value) }), h(Button, { onClick: () => selectVisible(true), disabled: busy || !displayed.length }, t('selectVisible')), h(Button, { onClick: invertVisible, disabled: busy || !displayed.length }, t('invertVisible')), h(Button, { onClick: reset, disabled: busy || !dirty }, t('resetPermissions'))),
+        h('p', { className: 'mcp-help' }, t('selectedTools') + ': ' + allowed.size + ' · ' + t('visibleTools') + ': ' + displayed.length),
         !tools.length && h('p', { className: 'mcp-help' }, t('emptyPermissions')),
-        tools.map(tool => h('div', { key: tool.name, className: 'mcp-grant-row' }, h('div', null, h('strong', { className: 'mcp-tool-name' }, tool.name), h('p', null, tool.description || t('noDescription'))),
-          h(Check, { label: t('allowTool'), checked: policy.allowedTools.includes(tool.name), disabled: busy, onChange: allowed => setPolicy(current => ({ ...current, allowedTools: allowed ? [...current.allowedTools, tool.name] : current.allowedTools.filter(name => name !== tool.name) })) }))),
+        displayed.map(tool => h('div', { key: tool.name, className: 'mcp-grant-row' }, h('div', null, h('strong', { className: 'mcp-tool-name' }, tool.name), h('p', null, tool.description || t('noDescription'))), h(Check, { label: t('allowTool'), checked: allowed.has(tool.name), disabled: busy, onChange: value => toggle(tool.name, value) }))),
         h(Alert, { error: true }, error),
-        h('div', { className: 'mcp-dialog-footer' }, dirty && h('span', { className: 'mcp-help' }, t('unsaved')), h(Button, { primary: true, onClick: save, disabled: busy || !dirty }, t(busy ? 'working' : 'savePermissions'))));
+        h('div', { className: 'mcp-permission-summary' }, h('div', null, h('strong', null, t('selectedTools') + ': ' + allowed.size), h('p', { className: 'mcp-help' }, diffText)), h(Button, { primary: true, onClick: () => setConfirm(true), disabled: busy || !dirty }, t(busy ? 'working' : 'savePermissions'))),
+        confirm && h(Dialog, { title: t('confirmPermissions'), description: diffText, t, onClose: () => setConfirm(false), busy }, h('p', { className: 'mcp-help' }, t('permissionConfirmHint')), h(Alert, { error: true }, error), h('div', { className: 'mcp-dialog-footer' }, h(Button, { onClick: () => setConfirm(false), disabled: busy }, t('cancel')), h(Button, { primary: true, onClick: save, disabled: busy }, t('savePermissions')))));
     }
 
     function Resources({ serverId, api, t, disabled }) {
@@ -763,26 +927,37 @@ window.__ModuleLoader__.load({
     }
 
     // 配置来源只浏览公开工具元数据，不接收 API 或管理操作。
-    function SchemaDialog({ tool, t, onClose }) {
-      return h(Dialog, { title: tool.name, description: tool.description || t('noDescription'), t, onClose },
-        h('p', { className: 'mcp-help' }, t('externalToolHint')),
-        h('h3', null, t('schema')),
-        h('pre', { className: 'mcp-pre', tabIndex: 0 }, pretty(tool.inputSchema || {})),
-        h('div', { className: 'mcp-dialog-footer' }, h(Button, { onClick: onClose }, t('close')),
-          h(Button, { disabled: true, icon: 'play', title: t('externalToolHint') }, t('run'))));
+    function SchemaDialog({ tool, t, onClose, studio = false }) {
+      const schema = tool.inputSchema || {};
+      const [mode, setMode] = useState('structure'); const [copyState, setCopyState] = useState('');
+      const copy = async () => { try { await navigator.clipboard.writeText(pretty(schema)); setCopyState(t('copiedSchema')); } catch { setCopyState(t('copySchemaFailed')); } };
+      const fields = isObject(schema.properties) ? Object.entries(schema.properties) : [];
+      return h(Dialog, { title: t('schema') + ' · ' + tool.name, description: tool.description || t('noDescription'), t, onClose },
+        h('div', { className: 'mcp-mode' },
+          h(Button, { 'aria-pressed': mode === 'structure', onClick: () => setMode('structure') }, t('schemaFields')),
+          h(Button, { 'aria-pressed': mode === 'json', onClick: () => setMode('json') }, t('schemaJson')),
+          h(Button, { onClick: copy }, t('copySchema')), copyState && h('span', { className: 'mcp-help' }, copyState)),
+        mode === 'structure' ? (fields.length ? fields.map(([name, value]) => h('div', { className: 'mcp-resource', key: name }, h('strong', null, name), h('span', { className: 'mcp-tag' }, Array.isArray(value?.type) ? value.type.join(' | ') : (value?.type || 'any')), Array.isArray(schema.required) && schema.required.includes(name) && h('span', { className: 'mcp-tag', 'data-active': true }, t('requiredField')), value?.description && h('p', null, value.description))) : h('p', { className: 'mcp-help' }, t('schemaNoFields'))) : h('pre', { className: 'mcp-pre', tabIndex: 0 }, pretty(schema)),
+        !studio && h('p', { className: 'mcp-help' }, t('externalToolHint')),
+        h('div', { className: 'mcp-dialog-footer' }, h(Button, { onClick: onClose }, t('close'))));
     }
 
-    function ExternalDetails({ server, t, onViewSchema }) {
+    function ExternalDetails({ server, t, onViewSchema, onEdit, onToggle, busy }) {
       const [query, setQuery] = useState('');
       const search = useDeferredValue(query.toLowerCase());
       const tools = server.tools || [];
+      const canEdit = server.capabilities?.edit === true;
+      const canToggle = server.capabilities?.toggle === true;
       const displayedTools = tools.filter(tool => `${tool.name} ${tool.description || ''}`.toLowerCase().includes(search));
       return h(React.Fragment, null,
         h('div', { className: 'mcp-service-head' },
           h('div', { className: 'mcp-service-name' }, h('span', { className: 'mcp-iconbox' }, h(Icon, { name: 'plug' })),
             h('div', null, h('h2', null, server.name), h('div', { className: 'mcp-subline' },
               h('span', null, t(externalState(server))), h('span', { className: 'mcp-tag' }, (server.transport || 'unknown').toUpperCase()),
-              h('span', { className: 'mcp-tag' }, t('readOnly')))))),
+              h('span', { className: 'mcp-tag' }, t('profileTag'))))),
+          (canEdit || canToggle) && h('div', { className: 'mcp-actions' },
+            canToggle && h(Button, { disabled: busy, onClick: () => onToggle(server) }, t(server.enabled ? 'disableSource' : 'enableSource')),
+            canEdit && h(Button, { disabled: busy || !server.enabled, title: !server.enabled ? t('nativeEnableToEdit') : undefined, onClick: () => onEdit(server) }, t('editSource')))),
         h('div', { className: 'mcp-pane' },
           h(Alert, null, h('strong', null, t('externalDisclaimerTitle')), h('p', null, t('externalDisclaimer'))),
           h('dl', { className: 'mcp-external-meta' },
@@ -791,6 +966,7 @@ window.__ModuleLoader__.load({
             h('div', null, h('dt', null, t('endpoint')), h('dd', null, server.endpoint || t('unknown'))),
             server.namespace && h('div', null, h('dt', null, t('toolNamespace')), h('dd', null, server.namespace)),
             h('div', null, h('dt', null, t('registeredTools')), h('dd', null, server.toolCount ?? tools.length))),
+          !server.enabled && canEdit && h('p', { className: 'mcp-help' }, t('nativeEnableToEdit')),
           h('div', { className: 'mcp-toolbar' }, h('h3', null, t('tools')),
             h('input', { className: 'mcp-input', type: 'search', value: query, placeholder: t('searchTools'), 'aria-label': t('searchTools'), onChange: e => setQuery(e.target.value) })),
           !tools.length ? h('div', { className: 'mcp-empty' }, h('h3', null, t('externalEmptyTools')), h('p', null, t('externalEmptyToolsHelp')))
@@ -868,6 +1044,19 @@ window.__ModuleLoader__.load({
           finally { await load(); }
         });
       }
+      function openNativeEdit(item) {
+        return act(item.id, async () => {
+          const detail = await api('nativeDetail', { id: item.entryId });
+          if (alive.current) setDialog({ type: 'native', server: item, detail });
+        });
+      }
+      function toggleNative(item) {
+        return act(item.id, async () => {
+          const value = await api('nativeSetEnabled', { id: item.entryId, enabled: !item.enabled });
+          await load();
+          if (alive.current) setNotice(t(value?.restartRequired ? 'nativeRestartRequired' : !item.enabled ? 'nativeEnabled' : 'nativeDisabled'));
+        });
+      }
       function switchTab(next) { setTab(next); setToolQuery(''); }
       const displayedTools = tools.filter(tool => `${tool.name} ${tool.description || ''}`.toLowerCase().includes(toolSearch));
       return h('section', { className: 'mcp-studio', 'aria-label': t('title') },
@@ -886,13 +1075,13 @@ window.__ModuleLoader__.load({
               h('div', { className: 'mcp-side-label' }, h('span', null, t(group.title)), h('span', null, group.items.length)),
               h('nav', { className: 'mcp-server-list', 'aria-label': t(group.title) }, group.items.filter(matchesServer).map(item => h('button', { key: item.id, type: 'button', className: 'mcp-server', 'aria-current': item.id === selected, onClick: () => { setSelected(item.id); setToolQuery(''); setNotice(''); } },
                 h('span', { className: 'mcp-iconbox' }, h(Icon, { name: 'plug' })), h('span', { className: 'mcp-server-copy' }, h('strong', null, item.name),
-                  h('small', null, t(state(item)), item.readOnly ? ' · ' + t('readOnly') : ''))))),
+                  h('small', null, t(state(item)), item.readOnly ? ' · ' + t('profileTag') : ''))))),
               !group.items.length && h('p', { className: 'mcp-help' }, t(group.key === 'profile' ? 'emptyProfileSources' : 'emptyStudioSources')))),
             search && !servers.some(matchesServer) && h('p', { className: 'mcp-help' }, t('noMatches')),
             h('div', { className: 'mcp-side-note' }, h('strong', null, t('boundaryTitle')), t('boundary'))),
           h('section', { className: 'mcp-detail', 'aria-label': t('details') },
             !server ? h('div', { className: 'mcp-empty' }, h('span', { className: 'mcp-iconbox' }, h(Icon, { name: 'plug' })), h('h3', null, t(busy.list ? 'loading' : 'emptyServers')), !busy.list && h('p', null, t('emptyServersHelp')), !busy.list && h(Button, { primary: true, icon: 'plus', onClick: () => setDialog({ type: 'connection' }) }, t('add')))
-              : server.readOnly ? h(ExternalDetails, { key: server.id, server, t, onViewSchema: tool => setDialog({ type: 'externalSchema', tool }) })
+              : server.readOnly ? h(ExternalDetails, { key: server.id, server, t, busy: serverBusy, onViewSchema: tool => setDialog({ type: 'externalSchema', tool }), onEdit: openNativeEdit, onToggle: toggleNative })
               : h(React.Fragment, null,
                 h('div', { className: 'mcp-service-head' }, h('div', { className: 'mcp-service-name' }, h('span', { className: 'mcp-iconbox' }, h(Icon, { name: 'plug' })), h('div', null, h('h2', null, server.name), h('div', { className: 'mcp-subline' }, h('span', null, t(state(server))), h('span', { className: 'mcp-tag' }, server.transport.toUpperCase())))),
                   h('div', { className: 'mcp-actions' }, h(Button, { icon: 'activity', disabled: serverBusy, onClick: () => serverAction('probe') }, t(serverBusy ? 'working' : 'probe')), h(Check, { label: t('enabled'), checked: server.enabled, disabled: serverBusy, onChange: enabled => serverAction('save', { enabled, credentials: { mode: 'preserve' } }) }))),
@@ -904,7 +1093,7 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'mcp-toolbar' }, h('input', { className: 'mcp-input', type: 'search', value: toolQuery, 'aria-label': t('searchTools'), placeholder: t('searchTools'), onChange: e => setToolQuery(e.target.value) }), h(Button, { disabled: serverBusy || !server.enabled, onClick: () => serverAction('discover') }, t(serverBusy ? 'loading' : 'discover'))),
                     !tools.length ? h('div', { className: 'mcp-empty' }, h('h3', null, t('emptyTools')), h('p', null, t('emptyToolsHelp')))
                       : h('div', null, h('div', { className: 'mcp-table-head', 'aria-hidden': true }, h('span', null, t('toolPurpose')), h('span', null, t('permissions')), h('span', null, t('actions'))),
-                        displayedTools.map(tool => h('div', { key: tool.name, className: 'mcp-tool-row' }, h('div', null, h('div', { className: 'mcp-tool-name' }, tool.name), h('p', null, tool.description || t('noDescription'))), h('span', { className: 'mcp-tag', 'data-active': granted.includes(tool.name) }, t(granted.includes(tool.name) ? 'granted' : 'notGranted')), h(Button, { disabled: !server.enabled || serverBusy, onClick: () => setDialog({ type: 'tool', tool, serverId: server.id }) }, t('debug')))), !displayedTools.length && h('div', { className: 'mcp-empty' }, t('noMatches'))),
+                        displayedTools.map(tool => h('div', { key: tool.name, className: 'mcp-tool-row' }, h('div', null, h('div', { className: 'mcp-tool-name' }, tool.name), h('p', null, tool.description || t('noDescription'))), h('span', { className: 'mcp-tag', 'data-active': granted.includes(tool.name) }, t(granted.includes(tool.name) ? 'granted' : 'notGranted')), h('div', { className: 'mcp-actions' }, h(Button, { onClick: () => setDialog({ type: 'schema', tool }) }, t('viewSchema')), h(Button, { disabled: !server.enabled || serverBusy, onClick: () => setDialog({ type: 'tool', tool, serverId: server.id }) }, t('debug'))))), !displayedTools.length && h('div', { className: 'mcp-empty' }, t('noMatches'))),
                     h('div', { className: 'mcp-note' }, h(Icon, { name: 'shield' }), t('manualNote'))),
                   tab === 'config' && h('div', { className: 'mcp-form-area' }, h('div', { className: 'mcp-intro' }, h('h3', null, t('config')), h('p', null, t('secretHint'))),
                     h(Field, { label: t(server.transport === 'stdio' ? 'command' : 'address') }, h('input', { className: 'mcp-input', readOnly: true, value: server.url || server.command || '' })),
@@ -915,7 +1104,9 @@ window.__ModuleLoader__.load({
                   tab === 'resources' && h(Resources, { key: server.id, serverId: server.id, api, t, disabled: !server.enabled }))))),
         dialog?.type === 'connection' && h(ConnectionDialog, { ...dialog, api, t, onClose: () => setDialog(null), onSaved: value => { setDialog(null); setSelected(value.id); act(value.id, async () => { await load(); if (value.enabled) { try { await api('connect', { id: value.id }); } finally { await load(); } } setNotice(t('saved')); }); } }),
         dialog?.type === 'tool' && h(ToolDialog, { ...dialog, api, t, onClose: () => setDialog(null) }),
-        dialog?.type === 'externalSchema' && h(SchemaDialog, { tool: dialog.tool, t, onClose: () => setDialog(null) }),
+        dialog?.type === 'schema' && h(SchemaDialog, { tool: dialog.tool, studio: true, t, onClose: () => setDialog(null) }),
+                 dialog?.type === 'externalSchema' && h(SchemaDialog, { tool: dialog.tool, t, onClose: () => setDialog(null) }),
+        dialog?.type === 'native' && h(NativeDialog, { key: dialog.detail.entryId, detail: dialog.detail, api, t, onClose: () => setDialog(null), onSaved: () => { setDialog(null); act(dialog.server.id, async () => { await load(); setNotice(t('nativeSaved')); }); } }),
         dialog?.type === 'delete' && h(Dialog, { title: t('removeTitle'), description: t('removeHelp'), t, busy: Boolean(busy[dialog.server.id]), onClose: () => setDialog(null) }, h('strong', null, dialog.server.name), h('div', { className: 'mcp-dialog-footer' }, h(Button, { disabled: busy[dialog.server.id], onClick: () => setDialog(null) }, t('cancel')), h(Button, { danger: true, disabled: busy[dialog.server.id], onClick: () => act(dialog.server.id, async () => { await api('delete', { id: dialog.server.id }); setDialog(null); await load(); }) }, t(busy[dialog.server.id] ? 'working' : 'deleteConfirm')))));
     }
 

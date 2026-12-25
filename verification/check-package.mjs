@@ -6,6 +6,9 @@ import { createHash } from 'node:crypto';
 const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const archive = process.argv[2] || `${manifest.name.replace(/^@/, '').replace('/', '-')}-${manifest.version}.tgz`;
 const raw = fs.readFileSync(archive), tar = gunzipSync(raw);
+const hostEntry = manifest.exports['.'].replace(/^\.\//, '');
+const releaseVersion = hostEntry.match(/^host-(\d+\.\d+\.\d+)\.js$/)?.[1];
+assert.ok(releaseVersion, `Cannot derive release version from Host entry: ${hostEntry}`);
 const included = new Set();
 for (let i = 0; i + 512 <= tar.length;) {
   const name = tar.subarray(i, i + 100).toString().split('\0')[0];
@@ -23,7 +26,7 @@ for (let i = 0; i + 512 <= tar.length;) {
   }
   i += 512 + Math.ceil(size / 512) * 512;
 }
-for (const required of ['package.json', 'LICENSE', 'README.md', 'client.js', 'icon.svg', manifest.dsh.bundle.patch.replace(/^\.\//, ''), manifest.exports['.'].replace(/^\.\//, ''), 'release-0.2.3/studio.js', 'release-0.2.3/connector.js', 'release-0.2.3/inventory.js', 'release-0.2.3/lifecycle.js']) {
+for (const required of ['package.json', 'LICENSE', 'README.md', 'client.js', 'icon.svg', manifest.dsh.bundle.patch.replace(/^\.\//, ''), manifest.exports['.'].replace(/^\.\//, ''), `release-${releaseVersion}/studio.js`, `release-${releaseVersion}/connector.js`, `release-${releaseVersion}/inventory.js`, `release-${releaseVersion}/native.js`, `release-${releaseVersion}/lifecycle.js`]) {
   assert.ok(included.has(required), `Missing distribution file: ${required}`);
 }
 assert.ok(![...included].some(path => path.includes('node_modules/') || path.includes('.git/')));

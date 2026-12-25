@@ -2,7 +2,7 @@
 
 <p><img src="./icon.svg" width="72" height="72" alt="MCP Studio icon"></p>
 
-MCP service management in DSH Settings: HTTP/stdio connections, JSON import, tool schemas and manual debugging, resources, explicit per-tool Agent permissions, and read-only browsing of native MCP sources.
+MCP service management in DSH Settings: HTTP/stdio connections, JSON import, tool schemas and manual debugging, resources, explicit per-tool Agent permissions, and editing or enabling/disabling native profile MCP sources.
 
 独立的 DSH Web 插件，入口为 **设置 → MCP 服务**，排在“插件”之后。使用宿主 React 插槽与主题颜色，统一浏览本插件连接与当前 profile 中的原生 MCP 来源。
 
@@ -20,11 +20,12 @@ dsh plugin add github:luonianxin/dsh-mcp-studio
 
 ## 功能与范围
 
-- **本插件管理**：保留添加、编辑、连接、调试、资源和逐工具 Agent 授权。
-- **配置 MCP**：通过 `configEditor.entries()` 识别 `@deepseek-ai/dsh-mcp-client`，按 `serverName` 与公开工具名称匹配，只读展示来源、工具描述和输入 Schema。工具已注册不代表实时连通或当前 Agent 有权调用。
-- 外部来源不提供管理与调用操作，不迁移配置、不复制 Token、Header、环境变量、命令或参数，不重复注册工具。HTTP 端点只显示 origin，不显示 userinfo、路径、query 或 fragment。
+- **本插件管理**：保留添加、编辑、连接、调试、资源和逐工具 Agent 授权；权限页支持按名称/用途搜索、全选当前结果、反选、重置和保存前差异确认。
+- **Schema 查看**：Studio 与原生工具均可只读查看输入 Schema 的字段结构、类型、必填标记和原始 JSON，并可复制 JSON；查看 Schema 不改变授权，也不替代手动调试。
+- **配置 MCP**：通过 `configEditor.entries()` 识别 `@deepseek-ai/dsh-mcp-client`，按 `serverName` 与公开工具名称匹配，展示来源、工具描述和输入 Schema。用户可在设置页编辑连接配置，或启用/停用来源；工具已注册不代表实时连通或当前 Agent 有权调用。
+- 配置来源不提供新增/删除条目、工具调用或资源读取。凭据值不会回传到页面；编辑只支持保留、替换或清除，且写入会作用于当前 profile 的所有会话。HTTP 端点只显示 origin，不显示 userinfo、路径、query 或 fragment。
 - 目前覆盖本插件和原生 MCP Client；其他连接器需有可信来源适配后才能纳入。命名空间冲突、来源缺失、工具枚举失败和截断会显示提示。
-- Agent 使用 `mcpstudio_manage` 的 `inventory` 动作获取同一视图；`list` 仍只返回 Studio 连接。外部来源 ID 无法用于管理操作。
+- Agent 使用 `mcpstudio_manage` 的 `inventory` 动作获取同一视图；`list` 仍只返回 Studio 连接。外部来源 ID 无法用于 Agent 管理操作，原生编辑/启停仅为用户操作。
 - 盘点最多 100 个原生来源、1000 个工具，输入 Schema 累计最多 2 MiB，返回结果还受通用 4 MiB 和结构预算约束。
 
 ## 使用流程
@@ -34,8 +35,9 @@ dsh plugin add github:luonianxin/dsh-mcp-studio
 3. 测试连接，查看服务器返回的能力后保存。
 4. 在工具页浏览工具名称、描述、输入 Schema，并手动输入 JSON 参数调试。
 5. 在 Agent 权限页明确开放服务及指定工具。新服务默认不向 Agent 开放工具。
+6. 配置来源可编辑连接或启用/停用；禁用的来源需先启用再编辑。修改会写入 profile patch。
 
-配置只属于本插件。手动调试与 Agent 授权相互独立；工具调用可能产生服务端副作用，请核对工具及参数再执行。
+本插件连接的配置属于本插件；配置来源仍写回当前 profile 的 patch。手动调试与 Agent 授权相互独立；工具调用可能产生服务端副作用，请核对工具及参数再执行。
 
 ## 凭据与授权
 
@@ -43,7 +45,7 @@ dsh plugin add github:luonianxin/dsh-mcp-studio
 
 管理接口使用 DSH 已认证的同源 `/api/mcpstudio` 路由。不会通过聊天命令传递凭据，也不会把凭据放到浏览器持久化存储。错误与返回结果经过已知配置秘密的脱敏。宿主 Credentials 的具体静态加密能力取决于运行环境，本插件不额外承诺系统密钥库加密。
 
-Agent 只能使用明确授权的工具；授予权限、修改凭据以及启动未授权的连接属于用户操作。禁用服务、撤销授权或删除服务会撤销对应工具注册。不会更改其他 MCP 插件的工具权限。
+配置来源的凭据保存在 profile patch 中，格式由原 MCP Client 配置决定。MCP Studio 不回显现有值；编辑时只能保留、替换或清除。Agent 只能使用明确授权的工具；授予权限、修改凭据、编辑配置来源以及启动未授权的连接属于用户操作。禁用服务、撤销授权或删除服务会撤销对应工具注册。不会更改其他 MCP 插件的工具权限。
 
 ## 开发与验证
 
@@ -59,7 +61,7 @@ pnpm test
 
 运行时依赖 `@modelcontextprotocol/sdk` 固定为 `1.32.2`。客户端复用 DSH 提供的 React，不打包另一份 React。插件没有依赖安装脚本。
 
-第一版支持 Streamable HTTP 与 stdio，不包含旧 HTTP+SSE 传输和 OAuth 登录流程。资源和资源模板仅在服务端声明支持时可用。
+第一版支持 Streamable HTTP 与 stdio，不包含旧 HTTP+SSE 传输和 OAuth 登录流程。资源和资源模板仅在服务端声明支持时可用。配置来源只支持编辑连接与启用/停用，不支持新增/删除条目或逐工具权限；禁用的来源需要先启用才能编辑，home patch 或命令行覆盖的来源会被拒绝写入。
 
 ## 0.1.1 稳定性修复
 
