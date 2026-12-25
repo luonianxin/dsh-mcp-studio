@@ -55,7 +55,7 @@ export async function apply(ctx, config = {}) {
         payload: { type: 'object', properties: {
           id: { type: 'string', description: 'Studio server ID from list; required except for list and inventory. External source IDs are read-only.' },
           name: { type: 'string', description: 'Exact discovered MCP tool name for callTool.' },
-          arguments: { type: 'object', additionalProperties: true, description: 'Arguments matching the discovered MCP tool inputSchema.' },
+          arguments: { type: 'object', additionalProperties: true, description: 'Arguments matching the discovered MCP inputSchema.' },
           uri: { type: 'string', description: 'Exact resource URI for readResource.' },
           cursor: { type: 'string', description: 'Pagination cursor from the previous list response.' }
         }, additionalProperties: false }
